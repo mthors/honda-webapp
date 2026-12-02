@@ -5,6 +5,7 @@ import type {
   RegencyItem,
   DealershipServiceAreaItem,
   SalesRepresentativeItem,
+  PublicDealershipWithSales,
   SalesManagementData,
 } from '@/types/sales';
 import { getDealerships } from '@/lib/settings/queries';
@@ -511,6 +512,82 @@ export async function getDealershipsByRegency(
       throw err;
     }
     console.error('Exception discovering dealerships for regency:', err);
+    throw err;
+  }
+}
+
+/**
+ * Public discovery query: Retrieves active dealerships serving the specified regency
+ * together with each dealership's active sales representatives.
+ *
+ * Rules:
+ * 1. Reuses getDealershipsByRegency (authoritative service areas + city fallback).
+ * 2. Only active dealerships and active sales representatives are returned.
+ * 3. Salespeople are grouped under their respective dealership.
+ * 4. Preserves dealership and salesperson sort_order and name ordering.
+ * 5. Surfaces database errors instead of silently converting them into empty results.
+ */
+export async function getDealershipsWithSalesByRegency(
+  regencyId: string,
+  client?: ClientType
+): Promise<PublicDealershipWithSales[]> {
+  if (!regencyId || typeof regencyId !== 'string') {
+    return [];
+  }
+
+  const cleanRegencyId = regencyId.trim();
+  if (!cleanRegencyId) {
+    return [];
+  }
+
+  try {
+    const supabase = client ?? (await createClient());
+    const dealerships = await getDealershipsByRegency(cleanRegencyId, supabase);
+
+    if (dealerships.length === 0) {
+      return [];
+    }
+
+    const dealershipIds = dealerships.map((d) => d.id);
+    const { data: salesRows, error: salesError } = await supabase
+      .from('sales_representatives')
+      .select('*')
+      .in('dealership_id', dealershipIds)
+      .eq('is_active', true)
+      .order('sort_order', { ascending: true })
+      .order('name', { ascending: true });
+
+    if (salesError) {
+      console.error('Error fetching active sales representatives by regency:', salesError.message);
+      throw new Error(`Database error fetching sales representatives: ${salesError.message}`);
+    }
+
+    const activeSalesByDealership = new Map<string, SalesRepresentativeItem[]>();
+
+    for (const row of (salesRows ?? []) as unknown as Database['public']['Tables']['sales_representatives']['Row'][]) {
+      const mapped = mapSalesRepresentativeRow(row);
+      if (!mapped.isActive) {
+        continue;
+      }
+
+      const existing = activeSalesByDealership.get(mapped.dealershipId) ?? [];
+      existing.push(mapped);
+      activeSalesByDealership.set(mapped.dealershipId, existing);
+    }
+
+    return dealerships.map((dealership) => {
+      const reps = activeSalesByDealership.get(dealership.id) ?? [];
+      reps.sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name));
+      return {
+        dealership,
+        salesReps: reps,
+      };
+    });
+  } catch (err) {
+    if ((err as { digest?: string })?.digest === 'DYNAMIC_SERVER_USAGE') {
+      throw err;
+    }
+    console.error('Exception discovering dealerships with sales for regency:', err);
     throw err;
   }
 }

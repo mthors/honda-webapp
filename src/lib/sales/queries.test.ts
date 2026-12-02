@@ -8,6 +8,7 @@ import {
   getActiveProvinces,
   getActiveRegencies,
   getDealershipsByRegency,
+  getDealershipsWithSalesByRegency,
   mapProvinceRow,
   mapRegencyRow,
   mapServiceAreaRow,
@@ -672,6 +673,242 @@ describe('Sales Queries', () => {
 
       const dealerships = await getDealershipsByRegency('kab-pacitan', mockClient);
       expect(dealerships).toEqual([]);
+    });
+  });
+
+  describe('getDealershipsWithSalesByRegency (M4 Public Sales Contact Discovery)', () => {
+    const buildSalesMockChain = (salesData: unknown[], salesError: { message: string } | null = null) => {
+      const mockOrder2 = vi.fn().mockResolvedValue({ data: salesData, error: salesError });
+      const mockOrder1 = vi.fn().mockReturnValue({ order: mockOrder2 });
+      const mockEq = vi.fn().mockReturnValue({ order: mockOrder1 });
+      const mockIn = vi.fn().mockReturnValue({ eq: mockEq });
+      const mockSelect = vi.fn().mockReturnValue({ in: mockIn });
+      return { select: mockSelect, mockIn, mockEq };
+    };
+
+    it('groups active salespeople under their respective dealerships and respects sort order', async () => {
+      const mockSaEq2 = vi.fn().mockResolvedValue({
+        data: [
+          {
+            dealership_id: 'd-2',
+            is_active: true,
+            dealerships: {
+              id: 'd-2',
+              name: 'Honda Satrya Surabaya Selatan',
+              code: 'satrya-sby',
+              city: 'Surabaya',
+              address: null,
+              phone: null,
+              whatsapp_number: '6281111111111',
+              opening_hours: null,
+              is_synthetic: false,
+              is_active: true,
+              sort_order: 2,
+              created_at: '',
+              updated_at: '',
+            },
+          },
+          {
+            dealership_id: 'd-1',
+            is_active: true,
+            dealerships: {
+              id: 'd-1',
+              name: 'Honda Satrya Sidoarjo Sentral',
+              code: 'satrya-sda',
+              city: 'Sidoarjo',
+              address: null,
+              phone: null,
+              whatsapp_number: null,
+              opening_hours: null,
+              is_synthetic: false,
+              is_active: true,
+              sort_order: 1,
+              created_at: '',
+              updated_at: '',
+            },
+          },
+          {
+            dealership_id: 'd-inactive',
+            is_active: true,
+            dealerships: {
+              id: 'd-inactive',
+              name: 'Dealer Nonaktif',
+              code: 'inactive',
+              city: 'Sidoarjo',
+              address: null,
+              phone: null,
+              whatsapp_number: null,
+              opening_hours: null,
+              is_synthetic: false,
+              is_active: false,
+              sort_order: 0,
+              created_at: '',
+              updated_at: '',
+            },
+          },
+        ],
+        error: null,
+      });
+      const mockSaEq1 = vi.fn().mockReturnValue({ eq: mockSaEq2 });
+      const mockSaSelect = vi.fn().mockReturnValue({ eq: mockSaEq1 });
+
+      const salesChain = buildSalesMockChain([
+        {
+          id: 'sr-2',
+          dealership_id: 'd-1',
+          name: 'Dwi',
+          whatsapp_number: '6289654167287',
+          photo_url: null,
+          position: 'Sales Consultant',
+          is_active: true,
+          sort_order: 2,
+          created_at: '',
+          updated_at: '',
+        },
+        {
+          id: 'sr-1',
+          dealership_id: 'd-1',
+          name: 'Budi',
+          whatsapp_number: '6285123455678',
+          photo_url: 'budi.webp',
+          position: 'Senior Sales',
+          is_active: true,
+          sort_order: 1,
+          created_at: '',
+          updated_at: '',
+        },
+        {
+          id: 'sr-inactive',
+          dealership_id: 'd-1',
+          name: 'Sales Nonaktif',
+          whatsapp_number: '6281111222233',
+          photo_url: null,
+          position: null,
+          is_active: false,
+          sort_order: 0,
+          created_at: '',
+          updated_at: '',
+        },
+        {
+          id: 'sr-3',
+          dealership_id: 'd-2',
+          name: 'Dewi',
+          whatsapp_number: '628577361812736',
+          photo_url: null,
+          position: null,
+          is_active: true,
+          sort_order: 1,
+          created_at: '',
+          updated_at: '',
+        },
+      ]);
+
+      const mockClient = {
+        from: vi.fn((table: string) => {
+          if (table === 'dealership_service_areas') return { select: mockSaSelect };
+          if (table === 'sales_representatives') return { select: salesChain.select };
+          throw new Error(`Unexpected table ${table}`);
+        }),
+      } as unknown as Parameters<typeof getDealershipsWithSalesByRegency>[1];
+
+      const results = await getDealershipsWithSalesByRegency('kab-sidoarjo', mockClient);
+
+      // Inactive dealership excluded; active dealerships sorted by sort_order
+      expect(results).toHaveLength(2);
+      expect(results[0].dealership.id).toBe('d-1');
+      expect(results[1].dealership.id).toBe('d-2');
+
+      // Inactive salesperson excluded; active salespeople sorted by sort_order
+      expect(results[0].salesReps.map((r) => r.name)).toEqual(['Budi', 'Dwi']);
+      expect(results[1].salesReps.map((r) => r.name)).toEqual(['Dewi']);
+
+      // Query filtered by active dealership IDs and is_active = true
+      expect(salesChain.mockIn).toHaveBeenCalledWith('dealership_id', ['d-1', 'd-2']);
+      expect(salesChain.mockEq).toHaveBeenCalledWith('is_active', true);
+    });
+
+    it('returns empty salesReps array for a dealership with no active salespeople', async () => {
+      const mockSaEq2 = vi.fn().mockResolvedValue({
+        data: [
+          {
+            dealership_id: 'd-1',
+            is_active: true,
+            dealerships: {
+              id: 'd-1',
+              name: 'Honda Satrya Sidoarjo',
+              code: 'satrya-sda',
+              city: 'Sidoarjo',
+              address: null,
+              phone: null,
+              whatsapp_number: '081234567890',
+              opening_hours: null,
+              is_synthetic: false,
+              is_active: true,
+              sort_order: 1,
+              created_at: '',
+              updated_at: '',
+            },
+          },
+        ],
+        error: null,
+      });
+      const mockSaEq1 = vi.fn().mockReturnValue({ eq: mockSaEq2 });
+      const mockSaSelect = vi.fn().mockReturnValue({ eq: mockSaEq1 });
+      const salesChain = buildSalesMockChain([]);
+
+      const mockClient = {
+        from: vi.fn((table: string) => {
+          if (table === 'dealership_service_areas') return { select: mockSaSelect };
+          if (table === 'sales_representatives') return { select: salesChain.select };
+          throw new Error(`Unexpected table ${table}`);
+        }),
+      } as unknown as Parameters<typeof getDealershipsWithSalesByRegency>[1];
+
+      const results = await getDealershipsWithSalesByRegency('kab-sidoarjo', mockClient);
+      expect(results).toHaveLength(1);
+      expect(results[0].salesReps).toEqual([]);
+    });
+
+    it('throws error when sales_representatives query fails instead of returning empty', async () => {
+      const mockSaEq2 = vi.fn().mockResolvedValue({
+        data: [
+          {
+            dealership_id: 'd-1',
+            is_active: true,
+            dealerships: {
+              id: 'd-1',
+              name: 'Honda Satrya Sidoarjo',
+              code: 'satrya-sda',
+              city: 'Sidoarjo',
+              address: null,
+              phone: null,
+              whatsapp_number: null,
+              opening_hours: null,
+              is_synthetic: false,
+              is_active: true,
+              sort_order: 1,
+              created_at: '',
+              updated_at: '',
+            },
+          },
+        ],
+        error: null,
+      });
+      const mockSaEq1 = vi.fn().mockReturnValue({ eq: mockSaEq2 });
+      const mockSaSelect = vi.fn().mockReturnValue({ eq: mockSaEq1 });
+      const salesChain = buildSalesMockChain([], { message: 'RLS denied' });
+
+      const mockClient = {
+        from: vi.fn((table: string) => {
+          if (table === 'dealership_service_areas') return { select: mockSaSelect };
+          if (table === 'sales_representatives') return { select: salesChain.select };
+          throw new Error(`Unexpected table ${table}`);
+        }),
+      } as unknown as Parameters<typeof getDealershipsWithSalesByRegency>[1];
+
+      await expect(getDealershipsWithSalesByRegency('kab-sidoarjo', mockClient)).rejects.toThrow(
+        'Database error fetching sales representatives: RLS denied'
+      );
     });
   });
 });

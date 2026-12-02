@@ -31,7 +31,8 @@ export function getStorageImageUrl(
       cleanPath.startsWith('motorcycles/') ||
       cleanPath.startsWith('promotions/') ||
       cleanPath.startsWith('hero-banners/') ||
-      cleanPath.startsWith('events/')
+      cleanPath.startsWith('events/') ||
+      cleanPath.startsWith('sales-reps/')
     ) {
       return `${cleanUrl}/storage/v1/object/public/${cleanPath}`;
     }

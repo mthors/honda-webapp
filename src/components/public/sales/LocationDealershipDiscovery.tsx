@@ -10,6 +10,7 @@ import { useUserLocation } from '@/lib/sales/useUserLocation';
 import { discoverDealershipsByRegencyAction } from '@/lib/sales/actions';
 import { normalizeIndonesianPhone } from '@/lib/formatters';
 import { LocationSelector } from './LocationSelector';
+import { useOptionalLocationSalesDiscovery } from './LocationSalesDiscoveryContext';
 import type { ProvinceItem, RegencyItem } from '@/types/sales';
 import type { DealershipItem } from '@/types/dealership';
 
@@ -25,6 +26,7 @@ export function LocationDealershipDiscovery({
   allDealerships,
 }: LocationDealershipDiscoveryProps) {
   const { location, isLoading: isLocationLoading, setLocation } = useUserLocation();
+  const sharedDiscovery = useOptionalLocationSalesDiscovery();
   const [isChangingLocation, setIsChangingLocation] = useState(false);
   const [matchedDealerships, setMatchedDealerships] = useState<DealershipItem[]>([]);
   const [loadedRegencyId, setLoadedRegencyId] = useState<string | null>(null);
@@ -32,15 +34,22 @@ export function LocationDealershipDiscovery({
 
   const activeFetchIdRef = useRef(0);
 
-  const isFetchingDealerships =
-    Boolean(location?.regencyId) && loadedRegencyId !== location?.regencyId;
+  const isFetchingDealerships = sharedDiscovery
+    ? sharedDiscovery.isFetching
+    : Boolean(location?.regencyId) && loadedRegencyId !== location?.regencyId;
+
+  const effectiveDealerships = sharedDiscovery
+    ? sharedDiscovery.dealershipsWithSales.map((entry) => entry.dealership)
+    : matchedDealerships;
+
+  const effectiveError = sharedDiscovery ? sharedDiscovery.error : discoveryError;
 
   const t = dealershipCopy.locationDiscovery;
 
   // Whenever user location changes or initializes, discover dealerships for that regency
   useEffect(() => {
     const regencyId = location?.regencyId;
-    if (!regencyId) {
+    if (!regencyId || sharedDiscovery) {
       return;
     }
 
@@ -72,7 +81,7 @@ export function LocationDealershipDiscovery({
     return () => {
       isMounted = false;
     };
-  }, [location?.regencyId]);
+  }, [location?.regencyId, sharedDiscovery]);
 
   if (isLocationLoading) {
     return (
@@ -183,13 +192,13 @@ export function LocationDealershipDiscovery({
       )}
 
       {/* Discovery Error State */}
-      {!isFetchingDealerships && discoveryError && (
+      {!isFetchingDealerships && effectiveError && (
         <Card
           variant="neutral"
           padding="lg"
           className="border border-red-200 bg-red-50 text-center"
         >
-          <p className="text-sm text-status-error font-medium">{discoveryError}</p>
+          <p className="text-sm text-status-error font-medium">{effectiveError}</p>
           <button
             type="button"
             onClick={() => setIsChangingLocation(true)}
@@ -201,7 +210,7 @@ export function LocationDealershipDiscovery({
       )}
 
       {/* Discovery Empty State: No dealership serves this region */}
-      {!isFetchingDealerships && !discoveryError && matchedDealerships.length === 0 && (
+      {!isFetchingDealerships && !effectiveError && effectiveDealerships.length === 0 && (
         <Card variant="neutral" padding="lg" className="text-center p-8 border border-hairline">
           <div className="max-w-md mx-auto space-y-3">
             <svg
@@ -234,9 +243,9 @@ export function LocationDealershipDiscovery({
       )}
 
       {/* Discovery Success: Active Dealerships List */}
-      {!isFetchingDealerships && !discoveryError && matchedDealerships.length > 0 && (
+      {!isFetchingDealerships && !effectiveError && effectiveDealerships.length > 0 && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {matchedDealerships.map((dealer) => {
+          {effectiveDealerships.map((dealer) => {
             const rawWA = dealer.whatsappNumber;
             const cleanWA = rawWA ? normalizeIndonesianPhone(rawWA) : '';
             const hasWA = cleanWA.length >= 9;

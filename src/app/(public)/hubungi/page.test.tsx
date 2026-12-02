@@ -132,9 +132,15 @@ describe('HubungiPage', () => {
     expect(screen.getByText('Konsultasi Pembelian')).toBeInTheDocument();
     expect(screen.getByLabelText(/Nama Lengkap/i)).toBeInTheDocument();
 
-    // Configured WhatsApp and Consultation Hours
+    // Location-based Sales WhatsApp card (no location selected by default) & Consultation Hours
     expect(screen.getByText('Layanan WhatsApp Sales')).toBeInTheDocument();
-    expect(screen.getByText('+6281234567890')).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        /Silakan pilih wilayah domisili Anda untuk melihat kontak sales yang melayani area tersebut\./i
+      )
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Pilih Lokasi' })).toBeInTheDocument();
+    expect(screen.queryByText('+6281234567890')).not.toBeInTheDocument();
     expect(screen.getByText('Senin - Jumat: 08:30 - 16:30 WIB')).toBeInTheDocument();
 
     // Configured Email Link
@@ -232,7 +238,7 @@ describe('HubungiPage', () => {
     expect(screen.queryByRole('link', { name: /mailto:/i })).not.toBeInTheDocument();
   });
 
-  it('safely handles missing WhatsApp number by disabling button and showing fallback', async () => {
+  it('does not display generic central WhatsApp number in sales card even when site_settings WhatsApp is unset', async () => {
     const originalEnv = process.env.NEXT_PUBLIC_DEALER_WHATSAPP;
     delete process.env.NEXT_PUBLIC_DEALER_WHATSAPP;
 
@@ -244,12 +250,14 @@ describe('HubungiPage', () => {
     const Component = await HubungiPage();
     render(Component);
 
-    expect(screen.getAllByText('Nomor Belum Dikonfigurasi').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText('Layanan WhatsApp Sales')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Pilih Lokasi' })).toBeInTheDocument();
+    expect(screen.queryByText('Nomor WhatsApp Resmi Sentral')).not.toBeInTheDocument();
 
     process.env.NEXT_PUBLIC_DEALER_WHATSAPP = originalEnv;
   });
 
-  it('normalizes Indonesian phone numbers (08... and +62...) to 628... in group and branch WhatsApp links', async () => {
+  it('normalizes Indonesian phone numbers (+62...) to 628... in branch WhatsApp links', async () => {
     vi.mocked(settingsQueries.getSiteSettings).mockResolvedValueOnce({
       ...mockSettings,
       whatsappNumber: '0812-3456-7890',
@@ -275,10 +283,6 @@ describe('HubungiPage', () => {
 
     const Component = await HubungiPage();
     render(Component);
-
-    // Group WhatsApp link: 0812-3456-7890 -> wa.me/6281234567890
-    const groupWaLink = screen.getByRole('link', { name: /Hubungi via WhatsApp/i });
-    expect(groupWaLink).toHaveAttribute('href', expect.stringContaining('wa.me/6281234567890'));
 
     // Branch WhatsApp link: +62 821-9988-7766 -> wa.me/6282199887766
     const branchWaLink = screen.getByRole('link', { name: /Chat Cabang Malang/i });

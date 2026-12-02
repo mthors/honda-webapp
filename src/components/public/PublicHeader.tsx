@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { dealershipCopy } from '@/content/copy/id';
 import { Button } from '@/components/ui/Button';
-import { normalizeIndonesianPhone } from '@/lib/formatters';
 import { useUserLocation } from '@/lib/sales/useUserLocation';
 import type { SiteSettings } from '@/types/settings';
 
@@ -166,16 +165,6 @@ export function PublicHeader({ settings }: PublicHeaderProps) {
     brandPrefix = dealerName.toUpperCase();
     brandSuffix = '';
   }
-
-  // Safe WhatsApp URL construction
-  const rawWhatsApp = settings?.whatsappNumber || process.env.NEXT_PUBLIC_DEALER_WHATSAPP;
-  const cleanWhatsApp = rawWhatsApp ? normalizeIndonesianPhone(rawWhatsApp) : '';
-  const hasValidWhatsApp = cleanWhatsApp.length >= 9;
-  const whatsappUrl = hasValidWhatsApp
-    ? `https://wa.me/${cleanWhatsApp}?text=${encodeURIComponent(
-        `Halo ${dealerName}, saya ingin berkonsultasi mengenai motor Honda.`
-      )}`
-    : null;
 
   return (
     <>
@@ -462,27 +451,15 @@ export function PublicHeader({ settings }: PublicHeaderProps) {
             </button>
 
             <div className="hidden sm:block">
-              {whatsappUrl ? (
-                <a
-                  href={whatsappUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
-                >
-                  <Button variant="primary" size="sm">
-                    {dealershipCopy.common.contactSales}
-                  </Button>
-                </a>
-              ) : (
-                <Link
-                  href="/hubungi"
-                  className="focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
-                >
-                  <Button variant="primary" size="sm">
-                    {dealershipCopy.common.contactSales}
-                  </Button>
-                </Link>
-              )}
+              <Link
+                href="/hubungi"
+                onClick={handleLinkClick}
+                className="focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+              >
+                <Button variant="primary" size="sm">
+                  {dealershipCopy.common.contactSales}
+                </Button>
+              </Link>
             </div>
 
             {/* Mobile Menu Toggle Button */}
@@ -742,29 +719,15 @@ export function PublicHeader({ settings }: PublicHeaderProps) {
             </Link>
 
             <div className="pt-4 border-t border-hairline mt-4">
-              {whatsappUrl ? (
-                <a
-                  href={whatsappUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="block w-full focus:outline-none focus:ring-2 focus:ring-primary"
-                  onClick={handleLinkClick}
-                >
-                  <Button variant="primary" fullWidth size="md">
-                    {dealershipCopy.common.contactSales}
-                  </Button>
-                </a>
-              ) : (
-                <Link
-                  href="/hubungi"
-                  className="block w-full focus:outline-none focus:ring-2 focus:ring-primary"
-                  onClick={handleLinkClick}
-                >
-                  <Button variant="primary" fullWidth size="md">
-                    {dealershipCopy.common.contactSales}
-                  </Button>
-                </Link>
-              )}
+              <Link
+                href="/hubungi"
+                className="block w-full focus:outline-none focus:ring-2 focus:ring-primary"
+                onClick={handleLinkClick}
+              >
+                <Button variant="primary" fullWidth size="md">
+                  {dealershipCopy.common.contactSales}
+                </Button>
+              </Link>
             </div>
           </div>
         </div>

@@ -136,7 +136,21 @@ export const dealershipCopy = {
       'Tim konsultan Honda Satrya Dealer Group siap membantu kebutuhan informasi dan pembelian sepeda motor Anda.',
     whatsappTitle: 'Layanan WhatsApp Sales',
     whatsappDescription:
-      'Dapatkan respons cepat mengenai spesifikasi unit, ketersediaan warna, dan simulasi pembelian.',
+      'Hubungi konsultan sales resmi Honda Satrya yang melayani wilayah Anda.',
+    salesNoLocationMessage:
+      'Silakan pilih wilayah domisili Anda untuk melihat kontak sales yang melayani area tersebut.',
+    salesSelectLocationCta: 'Pilih Lokasi',
+    salesChatCtaPrefix: 'Chat',
+    salesChatCtaSuffix: 'via WhatsApp',
+    salesDealerFallbackLabel: 'WhatsApp Dealer',
+    salesDealerFallbackDescription:
+      'Belum ada kontak sales individual yang aktif untuk cabang ini. Anda dapat menghubungi WhatsApp resmi dealer cabang.',
+    salesDealerFallbackCta: 'Chat WhatsApp Dealer',
+    salesUnavailableMessage:
+      'Kontak WhatsApp sales maupun dealer untuk cabang ini belum tersedia saat ini. Silakan gunakan formulir konsultasi pembelian.',
+    salesLoadErrorFallback:
+      'Gagal memuat daftar kontak sales untuk wilayah Anda. Silakan coba lagi atau ubah lokasi.',
+    salesRetryCta: 'Coba Lagi',
     showroomLocation: 'Lokasi Dealer & Showroom',
     operatingHoursTitle: 'Jam Layanan Showroom',
     groupConsultationTitle: 'Layanan Konsultasi & Kontak Sentral',

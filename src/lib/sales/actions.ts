@@ -17,10 +17,16 @@ import {
   type BatchAssignServiceAreasInput,
   type SalesRepresentativeItem,
   type DealershipServiceAreaItem,
+  type PublicDealershipWithSales,
 } from '@/types/sales';
 import type { Database } from '@/types/database';
 import type { DealershipItem } from '@/types/dealership';
-import { mapSalesRepresentativeRow, mapServiceAreaRow, getDealershipsByRegency } from './queries';
+import {
+  mapSalesRepresentativeRow,
+  mapServiceAreaRow,
+  getDealershipsByRegency,
+  getDealershipsWithSalesByRegency,
+} from './queries';
 
 type SalesRepRowWithJoins = Database['public']['Tables']['sales_representatives']['Row'] & {
   dealerships?: Database['public']['Tables']['dealerships']['Row'] | null;
@@ -677,6 +683,39 @@ export async function discoverDealershipsByRegencyAction(
         err instanceof Error
           ? err.message
           : 'Terjadi kesalahan sistem saat mencari dealer yang melayani wilayah Anda.',
+    };
+  }
+}
+
+/**
+ * Public action: Discovers active dealership branches and their active sales representatives
+ * serving the specified regency. Does not require admin authentication.
+ */
+export async function discoverDealershipsWithSalesByRegencyAction(
+  regencyId: string
+): Promise<ActionResponse<PublicDealershipWithSales[]>> {
+  try {
+    if (!regencyId || typeof regencyId !== 'string' || !regencyId.trim()) {
+      return {
+        success: false,
+        error: 'Wilayah kabupaten/kota tidak valid.',
+      };
+    }
+
+    const dealershipsWithSales = await getDealershipsWithSalesByRegency(regencyId.trim());
+
+    return {
+      success: true,
+      data: dealershipsWithSales,
+    };
+  } catch (err) {
+    console.error('Error discovering dealerships with sales by regency:', err);
+    return {
+      success: false,
+      error:
+        err instanceof Error
+          ? err.message
+          : 'Terjadi kesalahan sistem saat memuat kontak sales untuk wilayah Anda.',
     };
   }
 }

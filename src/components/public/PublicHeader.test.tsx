@@ -46,7 +46,7 @@ describe('PublicHeader component', () => {
     expect(screen.getByText('SATRYA UTAMA')).toBeInTheDocument();
   });
 
-  it('constructs safe WhatsApp link when configured in settings', () => {
+  it('navigates desktop and mobile Hubungi Sales CTAs directly to /hubungi even when WhatsApp is configured', () => {
     const mockSettings: SiteSettings = {
       id: 'default',
       dealerName: 'Honda Satrya Dealer Group',
@@ -65,63 +65,26 @@ describe('PublicHeader component', () => {
 
     render(<PublicHeader settings={mockSettings} />);
     const contactLinks = screen.getAllByRole('link', { name: /Hubungi Sales/i });
-    const waLink = contactLinks.find((l) => l.getAttribute('href')?.includes('wa.me'));
-    expect(waLink).toBeDefined();
-    // Normalized to international 628... format without leading zero
-    expect(waLink?.getAttribute('href')).toContain('wa.me/6281234567890');
-  });
-
-  it('normalizes +62 and 08 phone numbers to 628... for WhatsApp universal links', () => {
-    const mockSettings: SiteSettings = {
-      id: 'default',
-      dealerName: 'Honda Satrya Group',
-      logoPath: null,
-      address: null,
-      city: null,
-      phone: null,
-      whatsappNumber: '+62 857-1122-3344',
-      publicEmail: null,
-      openingHours: {},
-      socialLinks: {},
-      privacyNotice: 'Privasi',
-      updatedBy: null,
-      updatedAt: '2026-11-04T00:00:00Z',
-    };
-
-    render(<PublicHeader settings={mockSettings} />);
-    const contactLinks = screen.getAllByRole('link', { name: /Hubungi Sales/i });
-    const waLink = contactLinks.find((l) => l.getAttribute('href')?.includes('wa.me'));
-    expect(waLink).toBeDefined();
-    expect(waLink?.getAttribute('href')).toContain('wa.me/6285711223344');
-  });
-
-  it('falls back to /hubungi internal link when WhatsApp number is missing or invalid', () => {
-    const originalEnv = process.env.NEXT_PUBLIC_DEALER_WHATSAPP;
-    delete process.env.NEXT_PUBLIC_DEALER_WHATSAPP;
-
-    const mockSettings: SiteSettings = {
-      id: 'default',
-      dealerName: 'Honda Satrya Dealer Group',
-      logoPath: null,
-      address: null,
-      city: null,
-      phone: null,
-      whatsappNumber: '', // empty
-      publicEmail: null,
-      openingHours: {},
-      socialLinks: {},
-      privacyNotice: 'Kebijakan privasi',
-      updatedBy: null,
-      updatedAt: '2026-11-04T00:00:00Z',
-    };
-
-    render(<PublicHeader settings={mockSettings} />);
-    const contactLinks = screen.getAllByRole('link', { name: /Hubungi Sales/i });
+    expect(contactLinks).toHaveLength(2);
     for (const link of contactLinks) {
       expect(link).toHaveAttribute('href', '/hubungi');
+      expect(link).not.toHaveAttribute('target', '_blank');
+      expect(link.getAttribute('href')).not.toContain('wa.me');
     }
+  });
 
-    process.env.NEXT_PUBLIC_DEALER_WHATSAPP = originalEnv;
+  it('closes the mobile navigation drawer when clicking the mobile Hubungi Sales CTA', () => {
+    render(<PublicHeader />);
+    const toggleButton = screen.getByRole('button', { name: /Buka menu navigasi/i });
+    fireEvent.click(toggleButton);
+    expect(toggleButton).toHaveAttribute('aria-expanded', 'true');
+
+    const mobileNavRegion = screen.getByRole('region', { name: 'Menu Navigasi Mobile' });
+    const mobileCta = within(mobileNavRegion).getByRole('link', { name: /Hubungi Sales/i });
+    expect(mobileCta).toHaveAttribute('href', '/hubungi');
+
+    fireEvent.click(mobileCta);
+    expect(toggleButton).toHaveAttribute('aria-expanded', 'false');
   });
 
   it('renders desktop navigation with direct links and consolidated dropdowns', () => {
