@@ -4,11 +4,14 @@ import { dealershipCopy } from '@/content/copy/id';
 import { Container } from '@/components/ui/Container';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
-import { Button } from '@/components/ui/Button';
 import { InquiryForm } from '@/components/public/inquiry/InquiryForm';
 import { getInquiryModelOptions } from '@/lib/inquiries/queries';
 import { getSiteSettings, getActiveDealerships } from '@/lib/settings/queries';
+import { getActiveProvinces, getActiveRegencies } from '@/lib/sales/queries';
 import { normalizeIndonesianPhone } from '@/lib/formatters';
+import { LocationDealershipDiscovery } from '@/components/public/sales/LocationDealershipDiscovery';
+import { LocationSalesDiscoveryProvider } from '@/components/public/sales/LocationSalesDiscoveryContext';
+import { LocationSalesWhatsAppCard } from '@/components/public/sales/LocationSalesWhatsAppCard';
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings();
@@ -22,23 +25,17 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HubungiPage() {
-  const [modelOptions, settings, dealerships] = await Promise.all([
+  const [modelOptions, settings, dealerships, provinces, regencies] = await Promise.all([
     getInquiryModelOptions(),
     getSiteSettings(),
     getActiveDealerships(),
+    getActiveProvinces(),
+    getActiveRegencies(),
   ]);
 
-  const dealerName = settings?.dealerName?.trim() || 'Honda Satrya Dealer Group';
-
-  // Safe WhatsApp Resolution
+  // Safe WhatsApp Resolution for InquiryForm post-submission handoff
   const rawWhatsApp = settings?.whatsappNumber || process.env.NEXT_PUBLIC_DEALER_WHATSAPP;
   const cleanWhatsApp = rawWhatsApp ? normalizeIndonesianPhone(rawWhatsApp) : '';
-  const hasValidWhatsApp = cleanWhatsApp.length >= 9;
-  const whatsappUrl = hasValidWhatsApp
-    ? `https://wa.me/${cleanWhatsApp}?text=${encodeURIComponent(
-        `Halo ${dealerName}, saya ingin berkonsultasi mengenai motor Honda.`
-      )}`
-    : null;
 
   // Resolve Consultation Hours
   const consultationHours =
@@ -60,53 +57,33 @@ export default async function HubungiPage() {
           </p>
         </div>
 
-        {/* Main Content Layout: Form & Group Quick Contact */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start mb-16">
-          {/* Left Column: Public Inquiry Capture Form */}
-          <div className="lg:col-span-7">
-            <Suspense fallback={<Card padding="lg">Memuat formulir konsultasi...</Card>}>
-              <InquiryForm
-                modelOptions={modelOptions}
-                dealerWhatsApp={cleanWhatsApp || undefined}
-                privacyNotice={settings?.privacyNotice}
-              />
-            </Suspense>
-          </div>
+        <LocationSalesDiscoveryProvider>
+          {/* Location-Based Dealership Discovery Section */}
+          <LocationDealershipDiscovery
+            provinces={provinces}
+            regencies={regencies}
+            allDealerships={dealerships}
+          />
 
-          {/* Right Column: Group Fast Contact & Central Hours */}
-          <div className="lg:col-span-5 space-y-6">
-            {/* WhatsApp Card */}
-            <Card variant="canvas" padding="lg" className="border-t-4 border-t-primary">
-              <h2 className="text-xl font-bold text-ink mb-2 font-heading">
-                {dealershipCopy.contact.whatsappTitle}
-              </h2>
-              <p className="text-sm text-body leading-relaxed mb-6">
-                {dealershipCopy.contact.whatsappDescription}
-              </p>
+          {/* Main Content Layout: Form & Location-Based Sales Contact */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start mb-16">
+            {/* Left Column: Public Inquiry Capture Form */}
+            <div className="lg:col-span-7">
+              <Suspense fallback={<Card padding="lg">Memuat formulir konsultasi...</Card>}>
+                <InquiryForm
+                  modelOptions={modelOptions}
+                  dealerWhatsApp={cleanWhatsApp || undefined}
+                  privacyNotice={settings?.privacyNotice}
+                />
+              </Suspense>
+            </div>
 
-              <div className="bg-neutral-2 p-4 mb-6">
-                <span className="text-xs text-muted block uppercase font-semibold">
-                  Nomor WhatsApp Resmi Sentral
-                </span>
-                <span className="text-lg font-bold text-ink font-mono">
-                  {hasValidWhatsApp ? `+${cleanWhatsApp}` : 'Nomor Belum Dikonfigurasi'}
-                </span>
-              </div>
+            {/* Right Column: Location-Based Sales WhatsApp & Central Hours */}
+            <div className="lg:col-span-5 space-y-6">
+              {/* Location-Based Sales WhatsApp Card */}
+              <LocationSalesWhatsAppCard allDealershipsCount={dealerships.length} />
 
-              {whatsappUrl ? (
-                <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">
-                  <Button variant="primary" fullWidth size="md">
-                    Hubungi via WhatsApp
-                  </Button>
-                </a>
-              ) : (
-                <Button variant="secondary" fullWidth size="md" disabled>
-                  Nomor Belum Dikonfigurasi
-                </Button>
-              )}
-            </Card>
-
-            {/* Central Consultation & Contact Info Card */}
+              {/* Central Consultation & Contact Info Card */}
             <Card
               variant="canvas"
               padding="lg"
@@ -156,6 +133,7 @@ export default async function HubungiPage() {
             </Card>
           </div>
         </div>
+        </LocationSalesDiscoveryProvider>
 
         {/* Dedicated Showroom Locations Section */}
         <section id="lokasi-showroom" className="mb-14 space-y-6 scroll-mt-24">
@@ -283,8 +261,6 @@ export default async function HubungiPage() {
             </div>
           )}
         </section>
-
-        
       </Container>
     </div>
   );

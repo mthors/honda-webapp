@@ -1,8 +1,11 @@
 import React from 'react';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { EventCalendarView } from './EventCalendarView';
 import type { EventItem } from '@/types/events';
+
+// Fixed mid-November 2026 timestamp (10:00 WIB / 03:00 UTC) matching the Nov 2026 event fixtures
+const FROZEN_NOW = new Date('2026-11-18T03:00:00.000Z');
 
 describe('EventCalendarView', () => {
   const mockLocation = {
@@ -51,6 +54,12 @@ describe('EventCalendarView', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.useFakeTimers();
+    vi.setSystemTime(FROZEN_NOW);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   it('renders calendar with days of week headers and navigation controls', () => {
@@ -96,11 +105,10 @@ describe('EventCalendarView', () => {
         !btn.getAttribute('aria-label')?.includes('bulan lain')
     );
 
-    if (nov20Button) {
-      fireEvent.click(nov20Button);
-      expect(screen.getByText('Honda Riding Experience Sidoarjo')).toBeInTheDocument();
-      expect(screen.getByText('Pameran Akhir Pekan Honda')).toBeInTheDocument();
-    }
+    expect(nov20Button).toBeDefined();
+    fireEvent.click(nov20Button!);
+    expect(screen.getByText('Honda Riding Experience Sidoarjo')).toBeInTheDocument();
+    expect(screen.getByText('Pameran Akhir Pekan Honda')).toBeInTheDocument();
   });
 
   it('displays empty state when clicking a date with no events', () => {
@@ -114,12 +122,11 @@ describe('EventCalendarView', () => {
         !btn.getAttribute('aria-label')?.includes('bulan lain')
     );
 
-    if (nov15Button) {
-      fireEvent.click(nov15Button);
-      expect(
-        screen.getByText('Tidak ada acara yang dijadwalkan pada tanggal ini.')
-      ).toBeInTheDocument();
-    }
+    expect(nov15Button).toBeDefined();
+    fireEvent.click(nov15Button!);
+    expect(
+      screen.getByText('Tidak ada acara yang dijadwalkan pada tanggal ini.')
+    ).toBeInTheDocument();
   });
 
   it('opens accessible event detail modal when clicking Lihat Detail', () => {
@@ -132,19 +139,18 @@ describe('EventCalendarView', () => {
         !btn.getAttribute('aria-label')?.includes('bulan lain')
     );
 
-    if (nov20Button) {
-      fireEvent.click(nov20Button);
-      const detailButtons = screen.getAllByRole('button', { name: /Lihat Detail/i });
-      fireEvent.click(detailButtons[0]);
+    expect(nov20Button).toBeDefined();
+    fireEvent.click(nov20Button!);
+    const detailButtons = screen.getAllByRole('button', { name: /Lihat Detail/i });
+    fireEvent.click(detailButtons[0]);
 
-      // Modal appears
-      expect(screen.getByRole('dialog')).toBeInTheDocument();
-      expect(screen.getByText('Detail Acara')).toBeInTheDocument();
-      expect(screen.getByText('Jl. Raya Sidoarjo No. 123')).toBeInTheDocument();
+    // Modal appears
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(screen.getByText('Detail Acara')).toBeInTheDocument();
+    expect(screen.getByText('Jl. Raya Sidoarjo No. 123')).toBeInTheDocument();
 
-      // Close modal
-      fireEvent.click(screen.getByRole('button', { name: 'Tutup Detail Acara' }));
-      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    }
+    // Close modal
+    fireEvent.click(screen.getByRole('button', { name: 'Tutup Detail Acara' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 });
