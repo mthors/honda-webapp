@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server';
+import { formatCategoryName, formatCategoryDescription } from '@/lib/catalog/category';
 import type {
   CatalogCategory,
   CatalogModelSummary,
@@ -135,9 +136,9 @@ export async function getActiveCategories(client?: ClientType): Promise<CatalogC
     const rows = (data || []) as unknown as CategoryRow[];
     return rows.map((c) => ({
       id: c.id,
-      name: c.name,
+      name: formatCategoryName(c.name, c.slug),
       slug: c.slug,
-      description: c.description,
+      description: formatCategoryDescription(c.description, c.slug),
       sortOrder: c.sort_order,
     }));
   } catch (err) {
@@ -259,7 +260,7 @@ export async function getPublishedModels(
         slug: item.slug,
         category: {
           id: item.category.id,
-          name: item.category.name,
+          name: formatCategoryName(item.category.name, item.category.slug),
           slug: item.category.slug,
         },
         shortDescription: item.short_description,

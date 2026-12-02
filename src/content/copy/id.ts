@@ -39,13 +39,21 @@ export const dealershipCopy = {
     primaryCta: 'Lihat Daftar Motor',
     secondaryCta: 'Konsultasi Sales',
   },
+  home: {
+    heroHeadlinePrefix: 'SELAMAT DATANG DI',
+    heroHeadlineHighlight: 'DIGITAL SHOWROOM',
+    heroHeadlineSuffix: 'KAMI',
+    heroSubheading:
+      'Temukan motor Honda impian Anda bersama kami. Kami hadir untuk menemani perjalanan Anda dengan memberikan pelayanan terbaik sesuai kebutuhan Anda',
+    popularSectionLabel: 'USULAN KAMI SESUAI KEBUTUHAN PENGGUNAAN SEHARI-HARI',
+  },
   catalog: {
     title: 'Katalog Sepeda Motor Honda',
     subtitle: 'Pilih lini motor Honda terbaik sesuai kebutuhan mobilitas Anda.',
     categories: {
       all: 'Semua Kategori',
       matic: 'Matic',
-      cub: 'Cub / Bebek',
+      cub: 'Cub',
       sport: 'Sport',
       ev: 'Kendaraan Listrik (EV)',
     },

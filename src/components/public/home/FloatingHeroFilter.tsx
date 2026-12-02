@@ -1,12 +1,24 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
+import { formatCategoryName } from '@/lib/catalog/category';
 import type { CatalogCategory, CatalogModelSummary } from '@/types/catalog';
 
 interface FloatingHeroFilterProps {
   categories: CatalogCategory[];
   models?: CatalogModelSummary[];
+}
+
+const ENGINE_CAPACITY_OPTIONS = [
+  { value: '110', label: '110 cc (Irit Harian)' },
+  { value: '125', label: '125 cc (Lincah & Bertenaga)' },
+  { value: '150', label: '150 cc (Sport & Touring)' },
+  { value: '160', label: '160 cc (Premium eSP+)' },
+].sort((a, b) => a.label.localeCompare(b.label, 'id', { sensitivity: 'base', numeric: true }));
+
+function compareAlpha(a: string, b: string): number {
+  return a.localeCompare(b, 'id', { sensitivity: 'base' });
 }
 
 export function FloatingHeroFilter({ categories, models = [] }: FloatingHeroFilterProps) {
@@ -15,10 +27,34 @@ export function FloatingHeroFilter({ categories, models = [] }: FloatingHeroFilt
   const [selectedModel, setSelectedModel] = useState<string>('');
   const [selectedEngine, setSelectedEngine] = useState<string>('all');
 
-  const filteredModelOptions =
-    selectedCategory === 'all'
-      ? models
-      : models.filter((m) => m.category.slug === selectedCategory);
+  const sortedCategories = useMemo(
+    () =>
+      categories
+        .map((cat) => ({
+          ...cat,
+          displayName: formatCategoryName(cat.name, cat.slug),
+        }))
+        .sort((a, b) => compareAlpha(a.displayName, b.displayName)),
+    [categories]
+  );
+
+  const filteredModelOptions = useMemo(() => {
+    const filtered =
+      selectedCategory === 'all'
+        ? models
+        : models.filter((m) => m.category.slug === selectedCategory);
+
+    return filtered
+      .map((m) => ({
+        ...m,
+        displayCategoryName: formatCategoryName(m.category.name, m.category.slug),
+      }))
+      .sort(
+        (a, b) =>
+          compareAlpha(a.name, b.name) ||
+          compareAlpha(a.displayCategoryName, b.displayCategoryName)
+      );
+  }, [models, selectedCategory]);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -57,9 +93,9 @@ export function FloatingHeroFilter({ categories, models = [] }: FloatingHeroFilt
               className="w-full h-11 px-3 bg-neutral-50 hover:bg-neutral-100 border border-hairline rounded-md text-xs sm:text-sm font-medium text-ink focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors cursor-pointer"
             >
               <option value="all">Semua Kategori</option>
-              {categories.map((cat) => (
+              {sortedCategories.map((cat) => (
                 <option key={cat.id} value={cat.slug}>
-                  {cat.name}
+                  {cat.displayName}
                 </option>
               ))}
             </select>
@@ -82,7 +118,7 @@ export function FloatingHeroFilter({ categories, models = [] }: FloatingHeroFilt
               <option value="">Semua Model Honda</option>
               {filteredModelOptions.map((m) => (
                 <option key={m.id} value={m.name}>
-                  {m.name} ({m.category.name})
+                  {m.name} ({m.displayCategoryName})
                 </option>
               ))}
             </select>
@@ -103,10 +139,11 @@ export function FloatingHeroFilter({ categories, models = [] }: FloatingHeroFilt
               className="w-full h-11 px-3 bg-neutral-50 hover:bg-neutral-100 border border-hairline rounded-md text-xs sm:text-sm font-medium text-ink focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors cursor-pointer"
             >
               <option value="all">Semua Kapasitas</option>
-              <option value="110">110 cc (Irit Harian)</option>
-              <option value="125">125 cc (Lincah & Bertenaga)</option>
-              <option value="150">150 cc (Sport & Touring)</option>
-              <option value="160">160 cc (Premium eSP+)</option>
+              {ENGINE_CAPACITY_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
             </select>
           </div>
 

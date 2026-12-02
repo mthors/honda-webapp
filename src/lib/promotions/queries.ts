@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server';
+import { formatCategoryName } from '@/lib/catalog/category';
 import type {
   HeroBanner,
   PromotionDetail,
@@ -263,7 +264,7 @@ export async function getPromotionBySlug(
         id: model.id,
         name: model.name,
         slug: model.slug,
-        categoryName: model.category?.name || 'Honda',
+        categoryName: model.category?.name ? formatCategoryName(model.category.name) : 'Honda',
         primaryImage: cardImage
           ? {
               storagePath: cardImage.storage_path,

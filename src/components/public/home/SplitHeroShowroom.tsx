@@ -12,6 +12,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
+import { dealershipCopy } from '@/content/copy/id';
 import { FloatingHeroFilter } from '@/components/public/home/FloatingHeroFilter';
 import { getStorageImageUrl } from '@/lib/catalog/image';
 import { isHeroImageEligibleBySize } from '@/lib/catalog/image-quality';
@@ -291,15 +292,14 @@ export function SplitHeroShowroom({
             {/* Split Headline (Fixed — does not change when right-side motorcycle rotates) */}
             <div>
               <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-5xl font-extrabold tracking-tight text-white font-manrope leading-[1.15]">
-                Selamat Datang di <span className="text-primary">Honda</span>
-                <br />
-                <span className="text-white">Satrya Dealership Group</span>
+                {dealershipCopy.home.heroHeadlinePrefix}{' '}
+                <span className="text-primary">{dealershipCopy.home.heroHeadlineHighlight}</span>{' '}
+                <span className="text-white">{dealershipCopy.home.heroHeadlineSuffix}</span>
               </h1>
 
               {/* Supporting Copy (Fixed) */}
               <p className="mt-4 sm:mt-5 text-sm sm:text-base text-neutral-300 leading-relaxed max-w-lg">
-                Digital showroom resmi Honda Satrya Dealership Group. Temukan lini motor Honda terbaik
-                dengan spesifikasi terverifikasi dan harga OTR lokal terpercaya.
+                {dealershipCopy.home.heroSubheading}
               </p>
             </div>
 

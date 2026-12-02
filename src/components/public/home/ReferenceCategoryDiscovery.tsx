@@ -4,6 +4,7 @@ import Image from 'next/image';
 import type { CatalogCategory, CatalogModelSummary } from '@/types/catalog';
 import { Container } from '@/components/ui/Container';
 import { getStorageImageUrl } from '@/lib/catalog/image';
+import { formatCategoryName, formatCategoryDescription } from '@/lib/catalog/category';
 
 interface ReferenceCategoryDiscoveryProps {
   categories: CatalogCategory[];
@@ -37,6 +38,8 @@ export function ReferenceCategoryDiscovery({
         {/* Category Cards: Visually consistent, balanced dimensions, equal visual hierarchy */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
           {categories.map((cat) => {
+            const displayName = formatCategoryName(cat.name, cat.slug);
+            const displayDescription = formatCategoryDescription(cat.description, cat.slug);
             const categoryModels = models.filter((m) => m.category.slug === cat.slug);
             const modelCount = categoryModels.length;
 
@@ -63,7 +66,7 @@ export function ReferenceCategoryDiscovery({
                       <div className="relative w-full h-full p-2 transform group-hover:scale-105 transition-transform duration-300">
                         <Image
                           src={thumbnailUrl}
-                          alt={`Sepeda motor kategori ${cat.name}: ${representativeModel?.name || ''}`}
+                          alt={`Sepeda motor kategori ${displayName}: ${representativeModel?.name || ''}`}
                           fill
                           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                           className="object-contain"
@@ -79,11 +82,11 @@ export function ReferenceCategoryDiscovery({
                   </div>
 
                   <h3 className="text-lg font-bold font-manrope text-ink group-hover:text-primary transition-colors mb-2">
-                    {cat.name}
+                    {displayName}
                   </h3>
 
                   <p className="text-xs sm:text-sm text-body leading-relaxed mb-4 min-h-[40px]">
-                    {cat.description || 'Pilihan sepeda motor Honda dengan performa andal.'}
+                    {displayDescription || 'Pilihan sepeda motor Honda dengan performa andal.'}
                   </p>
 
                   <span className="text-xs font-semibold text-muted block mb-6">
@@ -92,7 +95,7 @@ export function ReferenceCategoryDiscovery({
                 </div>
 
                 <div className="pt-3 border-t border-hairline flex items-center justify-between text-xs font-semibold text-primary">
-                  <span>Eksplorasi {cat.name}</span>
+                  <span>Eksplorasi {displayName}</span>
                   <span className="transform group-hover:translate-x-1 transition-transform">
                     →
                   </span>

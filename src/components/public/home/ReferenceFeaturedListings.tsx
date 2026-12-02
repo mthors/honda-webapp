@@ -4,6 +4,7 @@ import type { CatalogModelSummary } from '@/types/catalog';
 import { Container } from '@/components/ui/Container';
 import { Button } from '@/components/ui/Button';
 import { MotorcycleCard } from '@/components/public/catalog/MotorcycleCard';
+import { dealershipCopy } from '@/content/copy/id';
 
 interface ReferenceFeaturedListingsProps {
   models: CatalogModelSummary[];
@@ -27,8 +28,8 @@ export function ReferenceFeaturedListings({ models }: ReferenceFeaturedListingsP
         {/* Section Header: Matching the reference's "Most Popular Listings" */}
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 sm:mb-12 gap-4">
           <div>
-            <span className="text-xs font-bold uppercase tracking-widest text-primary font-manrope">
-              Pilihan Favorit Showroom
+            <span className="block text-xs font-bold uppercase tracking-wider sm:tracking-widest text-primary font-manrope leading-relaxed break-words">
+              {dealershipCopy.home.popularSectionLabel}
             </span>
             <h2 className="mt-2 text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-ink font-manrope">
               Model Motor Terpopuler

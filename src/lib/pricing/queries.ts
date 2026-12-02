@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server';
+import { formatCategoryName } from '@/lib/catalog/category';
 import type {
   CatalogPriceListItem,
   CategoryPriceGroup,
@@ -164,13 +165,15 @@ export async function getPublishedPriceList(
 
         const chosenPrice = validPrices[0] || null;
 
+        const displayCategoryName = formatCategoryName(model.category.name, model.category.slug);
+
         const priceItem: CatalogPriceListItem = {
           modelId: model.id,
           modelName: model.name,
           modelSlug: model.slug,
           category: {
             id: model.category.id,
-            name: model.category.name,
+            name: displayCategoryName,
             slug: model.category.slug,
           },
           variantId: variant.id,
@@ -194,7 +197,7 @@ export async function getPublishedPriceList(
         if (!categoryGroupsMap.has(catId)) {
           categoryGroupsMap.set(catId, {
             categoryId: model.category.id,
-            categoryName: model.category.name,
+            categoryName: displayCategoryName,
             categorySlug: model.category.slug,
             categorySortOrder: model.category.sort_order,
             items: [],

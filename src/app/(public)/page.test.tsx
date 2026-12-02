@@ -125,13 +125,15 @@ describe('Public HomePage (Reference Redesign)', () => {
     expect(
       screen.getByRole('heading', {
         level: 1,
-        name: /Selamat Datang di Honda.*Satrya Dealership Group/i,
+        name: /SELAMAT DATANG DI DIGITAL SHOWROOM KAMI/i,
       })
     ).toBeInTheDocument();
 
     // Fixed Left Supporting copy
     expect(
-      screen.getByText(/Digital showroom resmi Honda Satrya Dealership Group/i)
+      screen.getByText(
+        'Temukan motor Honda impian Anda bersama kami. Kami hadir untuk menemani perjalanan Anda dengan memberikan pelayanan terbaik sesuai kebutuhan Anda'
+      )
     ).toBeInTheDocument();
 
     // Fixed Left CTAs
@@ -233,6 +235,9 @@ describe('Public HomePage (Reference Redesign)', () => {
     const Component = await HomePage();
     render(Component);
 
+    expect(
+      screen.getByText('USULAN KAMI SESUAI KEBUTUHAN PENGGUNAAN SEHARI-HARI')
+    ).toBeInTheDocument();
     expect(
       screen.getByRole('heading', {
         level: 2,
@@ -411,7 +416,7 @@ describe('Public HomePage (Reference Redesign)', () => {
       expect(
         screen.getByRole('heading', {
           level: 1,
-          name: /Selamat Datang di Honda.*Satrya Dealership Group/i,
+          name: /SELAMAT DATANG DI DIGITAL SHOWROOM KAMI/i,
         })
       ).toBeInTheDocument();
     });
