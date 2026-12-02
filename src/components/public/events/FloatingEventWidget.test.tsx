@@ -1,7 +1,10 @@
 import { render, screen, fireEvent, within } from '@testing-library/react';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { FloatingEventWidget } from './FloatingEventWidget';
 import type { EventItem } from '@/types/events';
+
+// Fixed mid-November 2026 timestamp (10:00 WIB / 03:00 UTC) matching the Nov 2026 event fixtures
+const FROZEN_NOW = new Date('2026-11-18T03:00:00.000Z');
 
 describe('FloatingEventWidget component', () => {
   const mockEvents: EventItem[] = [
@@ -55,6 +58,12 @@ describe('FloatingEventWidget component', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.useFakeTimers();
+    vi.setSystemTime(FROZEN_NOW);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   it('renders the floating trigger button with calendar icon and label', () => {
