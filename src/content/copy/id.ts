@@ -12,7 +12,13 @@ export const dealershipCopy = {
     tagline: 'Dealer Resmi Sepeda Motor Honda',
     officialBadge: 'Dealer Resmi Honda',
     addressPlaceholder: 'Jl. Raya Sidoarjo No. 123, Sidoarjo, Jawa Timur (Konfirmasi Alamat)',
-    operatingHours: 'Senin - Sabtu: 08:00 - 17:00 WIB | Minggu: 09:00 - 15:00 WIB',
+    operatingHoursLines: [
+      'Senin–Jumat: 07:00–17:00 WIB',
+      'Sabtu: 07:00–16:00 WIB',
+      'Minggu: 07:00–15:00 WIB',
+    ] as const,
+    operatingHours:
+      'Senin–Jumat: 07:00–17:00 WIB | Sabtu: 07:00–16:00 WIB | Minggu: 07:00–15:00 WIB',
     phone: '(031) 894-1234',
     email: 'info@satryagroup.co.id (Konfirmasi Email)',
     corporateDisclaimer:
@@ -461,7 +467,8 @@ export const dealershipCopy = {
     emailLabel: 'Email Publik Resmi',
     emailPlaceholder: 'info@satryagroup.co.id',
     consultationHoursLabel: 'Jam Layanan Konsultasi Grup',
-    consultationHoursPlaceholder: 'Senin - Sabtu: 08:00 - 17:00 WIB',
+    consultationHoursPlaceholder:
+      'Senin–Jumat: 07:00–17:00 WIB | Sabtu: 07:00–16:00 WIB | Minggu: 07:00–15:00 WIB',
     socialInstagramLabel: 'Tautan Instagram Resmi',
     socialInstagramPlaceholder: 'https://instagram.com/hondasatryagroup',
     socialFacebookLabel: 'Tautan Facebook Resmi',
@@ -587,7 +594,8 @@ export const dealershipCopy = {
     whatsappLabel: 'Nomor WhatsApp Cabang (Opsional)',
     whatsappPlaceholder: 'Biarkan kosong jika belum terverifikasi',
     openingHoursLabel: 'Jam Operasional Showroom (Opsional)',
-    openingHoursPlaceholder: 'contoh: Senin - Sabtu: 08:00 - 17:00 WIB',
+    openingHoursPlaceholder:
+      'contoh: Senin–Jumat: 07:00–17:00 WIB | Sabtu: 07:00–16:00 WIB | Minggu: 07:00–15:00 WIB',
     isSyntheticLabel: 'Tandai sebagai Data Demo / Sintetis',
     isSyntheticHelp:
       'Centang opsi ini jika rekaman dibuat semata-mata untuk keperluan pengujian dan demonstrasi sistem, bukan entitas fisik resmi.',

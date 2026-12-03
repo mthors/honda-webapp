@@ -198,4 +198,36 @@ describe('PublicFooter component', () => {
       expect(screen.getByText('Informasi belum tersedia')).toBeInTheDocument();
     });
   });
+
+  it('displays the official 3-line showroom operating hours by default and when legacy default is seeded', () => {
+    const { rerender } = render(<PublicFooter />);
+    expect(screen.getByText('Senin–Jumat: 07:00–17:00 WIB')).toBeInTheDocument();
+    expect(screen.getByText('Sabtu: 07:00–16:00 WIB')).toBeInTheDocument();
+    expect(screen.getByText('Minggu: 07:00–15:00 WIB')).toBeInTheDocument();
+
+    rerender(
+      <PublicFooter
+        settings={{
+          id: 'default',
+          dealerName: 'Honda Satrya Dealer Group',
+          logoPath: null,
+          address: null,
+          city: null,
+          phone: null,
+          whatsappNumber: '6281234567890',
+          publicEmail: null,
+          openingHours: { consultation_hours: 'Senin - Sabtu: 08:00 - 17:00 WIB' },
+          socialLinks: {},
+          privacyNotice: 'Privasi',
+          updatedBy: null,
+          updatedAt: '2026-11-04T00:00:00Z',
+        }}
+      />
+    );
+
+    expect(screen.getByText('Senin–Jumat: 07:00–17:00 WIB')).toBeInTheDocument();
+    expect(screen.getByText('Sabtu: 07:00–16:00 WIB')).toBeInTheDocument();
+    expect(screen.getByText('Minggu: 07:00–15:00 WIB')).toBeInTheDocument();
+    expect(screen.queryByText('Senin - Sabtu: 08:00 - 17:00 WIB')).not.toBeInTheDocument();
+  });
 });

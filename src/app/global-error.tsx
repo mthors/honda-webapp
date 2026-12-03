@@ -17,7 +17,7 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
 
   return (
     <html lang="id">
-      <body className="antialiased min-h-screen bg-neutral-1 text-ink flex items-center justify-center p-6 font-sans">
+      <body className="antialiased min-h-screen bg-neutral-2 text-ink flex items-center justify-center p-6 font-sans">
         <div className="max-w-md w-full bg-canvas border border-hairline p-8 rounded-xs text-center shadow-xs">
           <div className="w-12 h-12 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto mb-4 font-bold text-xl">
             !

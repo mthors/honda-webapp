@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/Badge';
 import { InquiryForm } from '@/components/public/inquiry/InquiryForm';
 import { getInquiryModelOptions } from '@/lib/inquiries/queries';
 import { getSiteSettings, getActiveDealerships } from '@/lib/settings/queries';
+import { resolveShowroomOperatingHoursLines } from '@/lib/settings/operating-hours';
 import { getActiveProvinces, getActiveRegencies } from '@/lib/sales/queries';
 import { normalizeIndonesianPhone } from '@/lib/formatters';
 import { LocationDealershipDiscovery } from '@/components/public/sales/LocationDealershipDiscovery';
@@ -38,8 +39,9 @@ export default async function HubungiPage() {
   const cleanWhatsApp = rawWhatsApp ? normalizeIndonesianPhone(rawWhatsApp) : '';
 
   // Resolve Consultation Hours
-  const consultationHours =
-    settings?.openingHours?.consultation_hours?.trim() || dealershipCopy.dealer.operatingHours;
+  const consultationHoursLines = resolveShowroomOperatingHoursLines(
+    settings?.openingHours?.consultation_hours
+  );
 
   return (
     <div className="py-12 sm:py-16">
@@ -102,7 +104,11 @@ export default async function HubungiPage() {
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-muted font-heading mb-1">
                   {dealershipCopy.contact.operatingHoursTitle}
                 </h3>
-                <p className="text-sm text-ink leading-relaxed">{consultationHours}</p>
+                <ul className="text-sm text-ink space-y-0.5 leading-relaxed">
+                  {consultationHoursLines.map((line) => (
+                    <li key={line}>{line}</li>
+                  ))}
+                </ul>
               </div>
 
               {/* Public Email (Only rendered when configured) */}
@@ -177,17 +183,17 @@ export default async function HubungiPage() {
                   >
                     <div className="space-y-4">
                       {/* Card Header: City, Name & Synthetic Demo Badge */}
-                      <div className="flex items-start justify-between gap-2">
-                        <div>
+                      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
+                        <div className="min-w-0">
                           <span className="text-[11px] font-bold uppercase tracking-wider text-primary block">
                             {d.city}
                           </span>
-                          <h3 className="text-base font-bold text-ink font-heading mt-0.5">
+                          <h3 className="text-base font-bold text-ink font-heading mt-0.5 break-words">
                             {d.name}
                           </h3>
                         </div>
                         {d.isSynthetic && (
-                          <Badge variant="warning" size="sm">
+                          <Badge variant="warning" size="sm" className="self-start shrink-0">
                             {dealershipCopy.adminSettings.syntheticBadge}
                           </Badge>
                         )}

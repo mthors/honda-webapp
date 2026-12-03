@@ -25,7 +25,7 @@ export function SettingsManagementView({
   const [whatsappNumber, setWhatsappNumber] = useState(settings?.whatsappNumber || '6281234567890');
   const [publicEmail, setPublicEmail] = useState(settings?.publicEmail || 'info@satryagroup.co.id');
   const [consultationHours, setConsultationHours] = useState(
-    settings?.openingHours?.consultation_hours || 'Senin - Sabtu: 08:00 - 17:00 WIB'
+    settings?.openingHours?.consultation_hours || dealershipCopy.dealer.operatingHours
   );
   const [instagramUrl, setInstagramUrl] = useState(
     settings?.socialLinks?.instagram || 'https://instagram.com/hondasatryagroup'

@@ -300,4 +300,18 @@ describe('HubungiPage', () => {
     expect(screen.getByLabelText(/Provinsi Domisili/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/Kabupaten \/ Kota/i)).toBeInTheDocument();
   });
+
+  it('displays the official 3-line showroom operating hours when settings use legacy default or are unset', async () => {
+    vi.mocked(settingsQueries.getSiteSettings).mockResolvedValueOnce({
+      ...mockSettings,
+      openingHours: { consultation_hours: 'Senin - Sabtu: 08:00 - 17:00 WIB' },
+    });
+
+    const Component = await HubungiPage();
+    render(Component);
+
+    expect(screen.getByText('Senin–Jumat: 07:00–17:00 WIB')).toBeInTheDocument();
+    expect(screen.getByText('Sabtu: 07:00–16:00 WIB')).toBeInTheDocument();
+    expect(screen.getByText('Minggu: 07:00–15:00 WIB')).toBeInTheDocument();
+  });
 });

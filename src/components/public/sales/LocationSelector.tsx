@@ -266,7 +266,7 @@ export function LocationSelector({
               onChange={handleRegencyChange}
               required
               disabled={!selectedProvinceId || availableRegencies.length === 0}
-              className="w-full text-sm px-3 py-2.5 border border-hairline bg-surface rounded-none focus:outline-none focus:border-primary text-ink disabled:bg-neutral-1 disabled:text-muted"
+              className="w-full text-sm px-3 py-2.5 border border-hairline bg-surface rounded-none focus:outline-none focus:border-primary text-ink disabled:bg-neutral-2 disabled:text-muted"
             >
               <option value="">
                 {selectedProvinceId ? t.regencyPlaceholder : 'Pilih provinsi terlebih dahulu'}
@@ -287,7 +287,7 @@ export function LocationSelector({
             type="button"
             onClick={handleDetectLocation}
             disabled={isDetectingGeo}
-            className="inline-flex items-center justify-center gap-2 text-xs font-semibold text-body hover:text-primary transition-colors py-2 px-3 border border-hairline bg-surface hover:bg-neutral-1 disabled:opacity-50"
+            className="min-h-[44px] inline-flex items-center justify-center gap-2 text-xs font-semibold text-body [@media(hover:hover)]:hover:text-primary transition-colors py-2 px-3 border border-hairline bg-surface [@media(hover:hover)]:hover:bg-neutral-2 active:bg-neutral-2 disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             title="Deteksi otomatis lokasi menggunakan koordinat perangkat"
           >
             <svg

@@ -125,7 +125,7 @@ export function FirstVisitLocationModal({ provinces, regencies }: FirstVisitLoca
       aria-labelledby="location-modal-title"
       className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/60 backdrop-blur-xs overflow-y-auto animate-in fade-in duration-200"
     >
-      <div className="relative w-full max-w-lg bg-canvas text-ink border border-hairline shadow-2xl p-6 sm:p-8 my-auto">
+      <div className="relative w-full max-w-lg max-h-[90dvh] overflow-y-auto bg-canvas text-ink border border-hairline shadow-2xl p-5 sm:p-8 my-auto">
         {/* Dismiss Close Button */}
         <button
           type="button"

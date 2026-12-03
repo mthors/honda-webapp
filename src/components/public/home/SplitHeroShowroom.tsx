@@ -304,8 +304,8 @@ export function SplitHeroShowroom({
             </div>
 
             {/* CTAs (Fixed) */}
-            <div className="mt-6 sm:mt-8 flex flex-wrap gap-3 sm:gap-4 items-center">
-              <Link href="/motor">
+            <div className="mt-6 sm:mt-8 flex flex-col sm:flex-row sm:flex-wrap gap-3 sm:gap-4 items-stretch sm:items-center">
+              <Link href="/motor" className="w-full sm:w-auto">
                 <Button
                   variant="primary"
                   size="lg"
@@ -314,11 +314,11 @@ export function SplitHeroShowroom({
                   Lihat Semua Motor
                 </Button>
               </Link>
-              <Link href="/hubungi">
+              <Link href="/hubungi" className="w-full sm:w-auto">
                 <Button
                   variant="outline"
                   size="lg"
-                  className="w-full sm:w-auto px-7 py-3.5 font-semibold border-white/30 text-white hover:bg-white hover:text-ink transition-colors"
+                  className="w-full sm:w-auto px-7 py-3.5 font-semibold border-white/40 text-white [@media(hover:hover)]:hover:bg-white [@media(hover:hover)]:hover:text-ink active:bg-white active:text-ink transition-colors"
                 >
                   Konsultasi Sales
                 </Button>

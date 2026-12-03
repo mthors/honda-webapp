@@ -2,6 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import { dealershipCopy } from '@/content/copy/id';
 import { Container } from '@/components/ui/Container';
+import { resolveShowroomOperatingHoursLines } from '@/lib/settings/operating-hours';
 import type { SiteSettings } from '@/types/settings';
 
 export interface PublicFooterProps {
@@ -38,8 +39,9 @@ export function PublicFooter({ settings }: PublicFooterProps) {
   const hasSocialLinks = Boolean(instagram || facebook);
 
   // Resolve consultation/operating hours
-  const consultationHours =
-    settings?.openingHours?.consultation_hours?.trim() || dealershipCopy.dealer.operatingHours;
+  const consultationHoursLines = resolveShowroomOperatingHoursLines(
+    settings?.openingHours?.consultation_hours
+  );
 
   return (
     <footer className="bg-surface-alt text-on-primary border-t border-neutral-3">
@@ -156,9 +158,11 @@ export function PublicFooter({ settings }: PublicFooterProps) {
                 <h4 className="text-xs font-semibold uppercase tracking-wider text-muted font-manrope">
                   {dealershipCopy.contact.operatingHoursTitle}
                 </h4>
-                <p className="text-xs text-on-primary/80 mt-1 leading-relaxed">
-                  {consultationHours}
-                </p>
+                <ul className="text-xs text-on-primary/80 mt-1 space-y-0.5 leading-relaxed">
+                  {consultationHoursLines.map((line) => (
+                    <li key={line}>{line}</li>
+                  ))}
+                </ul>
               </div>
 
               {/* Public Email (Only rendered when configured) */}

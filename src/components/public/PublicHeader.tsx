@@ -415,7 +415,7 @@ export function PublicHeader({ settings }: PublicHeaderProps) {
             <button
               type="button"
               onClick={handleOpenLocationModal}
-              className="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-body hover:text-primary border border-hairline bg-surface hover:bg-neutral-1 transition-colors focus:outline-none focus:ring-2 focus:ring-primary select-none rounded-none"
+              className="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-body [@media(hover:hover)]:hover:text-primary border border-hairline bg-surface [@media(hover:hover)]:hover:bg-neutral-2 active:bg-neutral-2 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary select-none rounded-none"
               title={
                 location
                   ? `Lokasi terpilih: ${location.regencyName}. Klik untuk mengubah.`
@@ -531,7 +531,7 @@ export function PublicHeader({ settings }: PublicHeaderProps) {
                   handleLinkClick();
                   handleOpenLocationModal();
                 }}
-                className="w-full inline-flex items-center justify-between px-3 py-2 text-xs font-semibold text-body hover:text-primary border border-hairline bg-surface hover:bg-neutral-1 transition-colors rounded-none"
+                className="w-full min-h-[44px] inline-flex items-center justify-between px-3 py-2 text-xs font-semibold text-body [@media(hover:hover)]:hover:text-primary border border-hairline bg-surface [@media(hover:hover)]:hover:bg-neutral-2 active:bg-neutral-2 transition-colors rounded-none focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 <div className="flex items-center gap-2 truncate">
                   <svg

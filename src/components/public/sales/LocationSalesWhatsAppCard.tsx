@@ -249,7 +249,7 @@ export function LocationSalesWhatsAppCard({
                     data-testid={`sales-dealership-group-${dealership.id}`}
                   >
                     {/* Dealership Group Header */}
-                    <div className="flex items-start justify-between gap-2 border-b border-hairline pb-2.5">
+                    <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 border-b border-hairline pb-2.5">
                       <div className="min-w-0">
                         <span className="text-[11px] font-bold uppercase tracking-wider text-primary block">
                           {dealership.city}
@@ -259,7 +259,7 @@ export function LocationSalesWhatsAppCard({
                         </h3>
                       </div>
                       {dealership.isSynthetic && (
-                        <Badge variant="warning" size="sm" className="shrink-0">
+                        <Badge variant="warning" size="sm" className="self-start shrink-0">
                           {dealershipCopy.adminSettings.syntheticBadge}
                         </Badge>
                       )}
@@ -318,7 +318,7 @@ export function LocationSalesWhatsAppCard({
                                   href={waUrl}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="w-full min-h-[44px] inline-flex items-center justify-center px-4 py-2.5 text-sm font-semibold text-white bg-primary hover:bg-primary/90 active:bg-primary/80 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 text-center"
+                                  className="w-full min-h-[44px] inline-flex items-center justify-center px-4 py-2.5 text-sm font-semibold text-white bg-primary [@media(hover:hover)]:hover:bg-primary-hover active:bg-primary-hover transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 text-center"
                                 >
                                   {`${t.salesChatCtaPrefix} ${rep.name} ${t.salesChatCtaSuffix}`}
                                 </a>
@@ -346,7 +346,7 @@ export function LocationSalesWhatsAppCard({
                           href={dealerFallbackUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="w-full min-h-[44px] inline-flex items-center justify-center px-4 py-2.5 text-sm font-semibold text-white bg-status-success hover:bg-green-700 active:bg-green-800 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-status-success focus-visible:ring-offset-2 text-center"
+                          className="w-full min-h-[44px] inline-flex items-center justify-center px-4 py-2.5 text-sm font-semibold text-white bg-status-success [@media(hover:hover)]:hover:bg-green-700 active:bg-green-800 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-status-success focus-visible:ring-offset-2 text-center"
                         >
                           {t.salesDealerFallbackCta}
                         </a>

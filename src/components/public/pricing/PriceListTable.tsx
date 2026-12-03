@@ -241,8 +241,8 @@ export function PriceListTable({
                           </div>
                         </div>
 
-                        <div className="mt-4 pt-3 border-t border-hairline flex items-center justify-between gap-2">
-                          <div>
+                        <div className="mt-4 pt-3 border-t border-hairline flex items-center justify-between gap-3">
+                          <div className="min-w-0 flex-1">
                             {item.activePrice !== null ? (
                               <div>
                                 <span className="text-sm font-extrabold text-ink font-manrope block">
@@ -251,7 +251,7 @@ export function PriceListTable({
                                 <span className="text-[10px] text-muted block">OTR {city}</span>
                               </div>
                             ) : (
-                              <span className="text-xs text-muted italic">
+                              <span className="text-xs text-muted italic block leading-snug">
                                 {dealershipCopy.pricing.unverifiedNotice}
                               </span>
                             )}
@@ -260,8 +260,9 @@ export function PriceListTable({
                             href={`https://wa.me/${waNumber}?text=${waText}`}
                             target="_blank"
                             rel="noopener noreferrer"
+                            className="shrink-0"
                           >
-                            <Button variant="outline" size="sm">
+                            <Button variant="outline" size="sm" className="whitespace-nowrap">
                               Tanya →
                             </Button>
                           </a>

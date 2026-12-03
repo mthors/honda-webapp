@@ -717,7 +717,7 @@ export function SalesManagementView({
           ) : (
             <div className="overflow-x-auto border border-hairline bg-canvas">
               <table className="w-full text-left text-sm">
-                <thead className="bg-neutral-1 text-xs uppercase tracking-wider text-muted border-b border-hairline">
+                <thead className="bg-neutral-2 text-xs uppercase tracking-wider text-muted border-b border-hairline">
                   <tr>
                     <th scope="col" className="py-3 px-4">
                       Sales
@@ -950,7 +950,7 @@ export function SalesManagementView({
           ) : (
             <div className="overflow-x-auto border border-hairline bg-canvas">
               <table className="w-full text-left text-sm">
-                <thead className="bg-neutral-1 text-xs uppercase tracking-wider text-muted border-b border-hairline">
+                <thead className="bg-neutral-2 text-xs uppercase tracking-wider text-muted border-b border-hairline">
                   <tr>
                     <th scope="col" className="py-3 px-4">
                       Cabang Dealer
@@ -1355,8 +1355,8 @@ export function SalesManagementView({
                         className={`flex items-center justify-between p-2 text-xs border transition-colors cursor-pointer ${
                           isChecked
                             ? 'border-primary bg-primary/5'
-                            : 'border-hairline hover:bg-neutral-1'
-                        } ${isAlreadyAssigned ? 'opacity-60 bg-neutral-1' : ''}`}
+                            : 'border-hairline hover:bg-neutral-2'
+                        } ${isAlreadyAssigned ? 'opacity-60 bg-neutral-2' : ''}`}
                       >
                         <div className="flex items-center gap-2.5">
                           <input
