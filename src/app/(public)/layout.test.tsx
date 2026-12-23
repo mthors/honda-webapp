@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import PublicLayout from './layout';
+import { OPEN_LOCATION_MODAL_EVENT } from '@/components/public/sales/FirstVisitLocationModal';
 import * as settingsQueries from '@/lib/settings/queries';
 import * as eventsQueries from '@/lib/events/queries';
 import * as salesQueries from '@/lib/sales/queries';
@@ -64,7 +65,13 @@ describe('PublicLayout', () => {
     expect(screen.getByTestId('page-child')).toBeInTheDocument();
     expect(screen.getByRole('navigation', { name: 'Navigasi Utama' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Buka Agenda Kegiatan/i })).toBeInTheDocument();
-    // Modal opens on first visit
-    expect(screen.getByText('Pilih Wilayah Domisili Anda')).toBeInTheDocument();
+    // Modal does NOT auto-open on first visit
+    expect(screen.queryByText('Pilih Wilayah Domisili Anda')).not.toBeInTheDocument();
+
+    // Modal opens when explicitly requested (e.g. from /hubungi)
+    fireEvent(window, new Event(OPEN_LOCATION_MODAL_EVENT));
+    await waitFor(() => {
+      expect(screen.getByText('Pilih Wilayah Domisili Anda')).toBeInTheDocument();
+    });
   });
 });
