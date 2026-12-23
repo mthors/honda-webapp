@@ -250,7 +250,7 @@ export default async function PromoDetailPage({ params }: PromoDetailPageProps) 
                         <div className="mt-2 text-xs">
                           {model.startingPriceIdr !== null ? (
                             <div>
-                              <span className="text-[10px] text-muted uppercase font-semibold block">
+                              <span className="text-[10px] text-muted font-semibold block">
                                 {dealershipCopy.catalog.startingFrom}
                               </span>
                               <span className="font-bold text-ink font-manrope text-sm">

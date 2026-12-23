@@ -1,7 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useCallback, useSyncExternalStore } from 'react';
-import { usePathname } from 'next/navigation';
+import React, { useState, useEffect, useCallback } from 'react';
 import { dealershipCopy } from '@/content/copy/id';
 import { useUserLocation } from '@/lib/sales/useUserLocation';
 import { LocationSelector } from './LocationSelector';
@@ -12,23 +11,6 @@ export const LOCATION_DISMISSED_CHANGE_EVENT = 'honda-location-dismissed-change'
 export const OPEN_LOCATION_MODAL_EVENT = 'honda-open-location-modal';
 export const REQUEST_LOCATION_EVENT = 'honda-request-location';
 
-function subscribeDismissed(callback: () => void) {
-  if (typeof window === 'undefined') return () => {};
-  window.addEventListener(LOCATION_DISMISSED_CHANGE_EVENT, callback);
-  return () => {
-    window.removeEventListener(LOCATION_DISMISSED_CHANGE_EVENT, callback);
-  };
-}
-
-function getDismissedSnapshot(): boolean {
-  if (typeof window === 'undefined' || !window.sessionStorage) return false;
-  return window.sessionStorage.getItem(LOCATION_MODAL_DISMISSED_KEY) === 'true';
-}
-
-function getServerDismissedSnapshot(): boolean {
-  return true; // Keep closed on server
-}
-
 interface FirstVisitLocationModalProps {
   provinces: ProvinceItem[];
   regencies: RegencyItem[];
@@ -37,21 +19,11 @@ interface FirstVisitLocationModalProps {
 export function FirstVisitLocationModal({ provinces, regencies }: FirstVisitLocationModalProps) {
   const { location, isLoading, setLocation } = useUserLocation();
   const [isManuallyOpen, setIsManuallyOpen] = useState(false);
-  const [hasSelectedInModal, setHasSelectedInModal] = useState(false);
-  const pathname = usePathname();
-
-  const isDismissed = useSyncExternalStore(
-    subscribeDismissed,
-    getDismissedSnapshot,
-    getServerDismissedSnapshot
-  );
 
   const t = dealershipCopy.locationDiscovery;
 
-  // Determine open state purely from reactive external store and navigation state
-  const shouldAutoShow =
-    !location && !isDismissed && !hasSelectedInModal && pathname !== '/hubungi';
-  const isOpen = !isLoading && (isManuallyOpen || shouldAutoShow);
+  // Disabled automatic first-visit prompt: only open when explicitly requested (e.g. on /hubungi)
+  const isOpen = !isLoading && isManuallyOpen;
 
   const handleDismiss = useCallback(() => {
     try {
@@ -65,14 +37,13 @@ export function FirstVisitLocationModal({ provinces, regencies }: FirstVisitLoca
     setIsManuallyOpen(false);
   }, []);
 
-  // Global custom event listeners to allow any component to open the modal (e.g. Ubah Lokasi, contact CTAs)
+  // Global custom event listeners to allow explicit triggers (e.g. Pilih Lokasi / Ubah Lokasi on /hubungi)
   useEffect(() => {
     const handleOpenModal = () => {
       setIsManuallyOpen(true);
     };
 
     const handleRequestLocation = () => {
-      // If customer has no location yet, prompt them
       if (!location) {
         setIsManuallyOpen(true);
       }
@@ -101,7 +72,6 @@ export function FirstVisitLocationModal({ provinces, regencies }: FirstVisitLoca
     provinceName: string;
     regencyName: string;
   }) => {
-    setHasSelectedInModal(true);
     setLocation(newLoc);
     try {
       if (typeof window !== 'undefined' && window.sessionStorage) {

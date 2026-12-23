@@ -300,19 +300,9 @@ describe('PublicHeader component', () => {
     expect(toggleButton).toHaveAttribute('aria-expanded', 'false');
   });
 
-  it('renders location selector triggers on desktop and mobile and fires open event on click', () => {
-    const handleOpenEvent = vi.fn();
-    window.addEventListener('honda-open-location-modal', handleOpenEvent);
-
+  it('does not render location selector triggers in the global navbar', () => {
     render(<PublicHeader />);
 
-    // Location triggers (desktop & mobile)
-    const triggers = screen.getAllByRole('button', { name: /Pilih Lokasi/i });
-    expect(triggers.length).toBeGreaterThanOrEqual(1);
-    fireEvent.click(triggers[0]);
-
-    expect(handleOpenEvent).toHaveBeenCalledTimes(1);
-
-    window.removeEventListener('honda-open-location-modal', handleOpenEvent);
+    expect(screen.queryByRole('button', { name: /Pilih Lokasi/i })).not.toBeInTheDocument();
   });
 });

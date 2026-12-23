@@ -68,7 +68,7 @@ export function VariantColorSelector({
     <div className="space-y-6">
       {/* Price Summary */}
       <div className="p-4 bg-neutral-2/40 border border-hairline">
-        <span className="text-xs font-semibold text-muted uppercase tracking-wider block mb-1">
+        <span className="text-xs font-semibold text-muted tracking-wide block mb-1">
           {dealershipCopy.catalog.startingFrom}
         </span>
         {currentPrice !== null ? (

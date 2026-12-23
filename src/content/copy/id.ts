@@ -66,7 +66,7 @@ export const dealershipCopy = {
     filterPlaceholder: 'Cari tipe atau nama motor...',
     searchAriaLabel: 'Cari model motor',
     allCategories: 'Semua Kategori',
-    startingFrom: 'Mulai dari',
+    startingFrom: 'Start From',
     viewDetails: 'Lihat Detail',
     specifications: 'Spesifikasi Utama',
     availableColors: 'Pilihan Warna',

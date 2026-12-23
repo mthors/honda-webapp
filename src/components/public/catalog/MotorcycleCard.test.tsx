@@ -44,7 +44,7 @@ describe('MotorcycleCard Component', () => {
   it('renders formatted starting price when price is available', () => {
     render(<MotorcycleCard model={baseModel} />);
 
-    expect(screen.getByText(/Mulai dari/i)).toBeInTheDocument();
+    expect(screen.getByText('Start From')).toBeInTheDocument();
     expect(screen.getByText('Rp 27.500.000')).toBeInTheDocument();
     expect(screen.getByText('OTR Wilayah Dealer')).toBeInTheDocument();
   });

@@ -168,6 +168,9 @@ export function PriceListTable({
                             <td className="py-3 px-4">
                               {item.activePrice !== null ? (
                                 <div>
+                                  <span className="text-[11px] font-semibold text-muted block">
+                                    {dealershipCopy.catalog.startingFrom}
+                                  </span>
                                   <span className="text-base font-extrabold text-ink font-manrope block">
                                     {formatRupiah(item.activePrice.amountIdr)}
                                   </span>
@@ -245,6 +248,9 @@ export function PriceListTable({
                           <div className="min-w-0 flex-1">
                             {item.activePrice !== null ? (
                               <div>
+                                <span className="text-[10px] font-semibold text-muted block">
+                                  {dealershipCopy.catalog.startingFrom}
+                                </span>
                                 <span className="text-sm font-extrabold text-ink font-manrope block">
                                   {formatRupiah(item.activePrice.amountIdr)}
                                 </span>

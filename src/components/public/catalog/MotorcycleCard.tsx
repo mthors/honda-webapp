@@ -84,7 +84,7 @@ export function MotorcycleCard({ model }: MotorcycleCardProps) {
           <div className="mb-4">
             {model.startingPriceIdr !== null ? (
               <div>
-                <span className="text-[11px] uppercase tracking-wider font-semibold text-muted block mb-0.5">
+                <span className="text-[11px] tracking-wide font-semibold text-muted block mb-0.5">
                   {dealershipCopy.catalog.startingFrom}
                 </span>
                 <span className="text-base sm:text-lg font-bold text-ink font-manrope">
